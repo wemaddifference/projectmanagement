@@ -1,0 +1,13 @@
+@extends('layouts.project')
+@section('actions')@if($project->canManage(auth()->user()))@foreach(['tasks','bugs','timelogs'] as $t)<a class="btn sm" href="{{ route('projects.reports.export', [$project, $t]) }}"><x-icon name="download"/> {{ ucfirst($t) }} CSV</a>@endforeach @endif @endsection
+@section('body')
+@php $tot = max(1, $tasks->count()); @endphp
+<div class="grid g4 mb"><div class="card stat"><div class="l">Estimated</div><div class="n">{{ $estimated }}h</div></div><div class="card stat"><div class="l">Logged</div><div class="n">{{ $logged }}h</div></div><div class="card stat"><div class="l">Billable value</div><div class="n">{{ number_format($billableAmount) }}</div></div><div class="card stat"><div class="l">Expenses</div><div class="n">{{ number_format($expenseTotal) }}</div></div></div>
+<div class="grid g2 mb">
+  <div class="card"><div class="hd"><h3>Tasks by status</h3></div><div class="bd">@foreach($byStatus as $r)<div class="bar-row"><span class="lbl">{{ $r['name'] }}</span><div class="bar prog"><i style="width:{{ $r['count']/$tot*100 }}%;background:{{ $r['color'] }}"></i></div><span class="val">{{ $r['count'] }}</span></div>@endforeach</div></div>
+  <div class="card"><div class="hd"><h3>Tasks by priority</h3></div><div class="bd">@foreach($byPriority as $r)<div class="bar-row"><span class="lbl">{{ $r['name'] }}</span><div class="bar prog"><i style="width:{{ $r['count']/$tot*100 }}%"></i></div><span class="val">{{ $r['count'] }}</span></div>@endforeach</div></div>
+  <div class="card"><div class="hd"><h3>Workload</h3></div><table><thead><tr><th>Person</th><th class="right">Open</th><th class="right">Closed</th></tr></thead><tbody>@foreach($byAssignee as $r)<tr><td>{{ $r['user']->name }}</td><td class="right">{{ $r['open'] }}</td><td class="right">{{ $r['closed'] }}</td></tr>@endforeach</tbody></table></div>
+  <div class="card"><div class="hd"><h3>Time by person</h3></div><table><thead><tr><th>Person</th><th class="right">Total</th><th class="right">Billable</th></tr></thead><tbody>@forelse($byUserTime as $r)<tr><td>{{ $r['user']->name }}</td><td class="right">@hours($r['minutes'])</td><td class="right">@hours($r['billable'])</td></tr>@empty<tr><td colspan="3" class="empty">No time logged</td></tr>@endforelse</tbody></table></div>
+  <div class="card"><div class="hd"><h3>Bugs</h3></div><div class="bd"><div class="mb">{{ $bugStats['open'] }} open · {{ $bugStats['closed'] }} closed</div>@php $bt = max(1, array_sum($bugStats)); @endphp @foreach($bugsBySeverity as $r)<div class="bar-row"><span class="lbl">{{ $r['name'] }}</span><div class="bar prog"><i style="width:{{ $r['count']/$bt*100 }}%;background:var(--bad)"></i></div><span class="val">{{ $r['count'] }}</span></div>@endforeach</div></div>
+</div>
+@endsection

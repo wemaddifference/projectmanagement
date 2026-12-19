@@ -1,0 +1,1 @@
+<ul><li><x-icon name="book"/> <a href="{{ route('projects.pages.show', [$project, $p]) }}">{{ $p->title }}</a>@if($p->children->count())@foreach($p->children as $c)@include('pages._node', ['p' => $c])@endforeach @endif</li></ul>

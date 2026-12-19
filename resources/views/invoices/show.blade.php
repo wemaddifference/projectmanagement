@@ -1,0 +1,9 @@
+@extends('layouts.project')
+@section('actions')<form method="POST" action="{{ route('projects.invoices.update', [$project, $invoice]) }}" class="flex">@csrf @method('PUT')<select name="status" data-autosubmit>@foreach(\App\Models\Invoice::STATUSES as $k=>$l)<option value="{{ $k }}" @selected($invoice->status===$k)>{{ $l }}</option>@endforeach</select></form>
+<form method="POST" action="{{ route('projects.invoices.destroy', [$project, $invoice]) }}" data-confirm-submit="Delete invoice? Time and expenses become billable again.">@csrf @method('DELETE')<button class="btn danger">Delete</button></form>@endsection
+@section('body')
+<div class="card"><div class="bd"><div class="flex between"><div><h1>{{ $invoice->number }}</h1><div class="muted">{{ $invoice->client_name }}</div></div><div class="right"><span class="badge info">{{ ucfirst($invoice->status) }}</span><div class="muted sm">Issued {{ $invoice->issue_date->format('M j, Y') }}@if($invoice->due_date) · Due {{ $invoice->due_date->format('M j, Y') }}@endif</div></div></div></div>
+<table><thead><tr><th>Description</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th></tr></thead><tbody>@foreach($invoice->items as $it)<tr><td>{{ $it->description }}</td><td class="right">{{ $it->quantity + 0 }}</td><td class="right">{{ number_format($it->rate,2) }}</td><td class="right">{{ number_format($it->amount,2) }}</td></tr>@endforeach</tbody>
+<tfoot><tr><td colspan="3" class="right">Subtotal</td><td class="right">{{ number_format($invoice->subtotal,2) }}</td></tr><tr><td colspan="3" class="right">Tax ({{ $invoice->tax_percent + 0 }}%)</td><td class="right">{{ number_format($invoice->total - $invoice->subtotal,2) }}</td></tr><tr><td colspan="3" class="right"><b>Total</b></td><td class="right"><b>{{ number_format($invoice->total,2) }}</b></td></tr></tfoot></table>
+@if($invoice->notes)<div class="bd muted">{{ $invoice->notes }}</div>@endif</div>
+@endsection

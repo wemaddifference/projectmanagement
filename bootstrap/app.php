@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'project.access' => EnsureProjectAccess::class,
             'active' => EnsureActiveUser::class,
         ]);
+        $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })

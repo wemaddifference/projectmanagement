@@ -47,3 +47,11 @@ Tests: `php artisan test` · Reminders: `php artisan projecthub:remind` (schedul
 ## Not included
 
 Real-time chat, e-mail delivery (notifications are in-app), SSO/2FA, and a native mobile app.
+
+## Online demo (no local install)
+
+1. Create a free account at https://render.com and click **New → Blueprint**.
+2. Connect this GitHub repository and pick the branch that contains `render.yaml`.
+3. Render builds the Dockerfile and gives you a public `https://….onrender.com` URL. Sign in with `admin@example.com` / `password`.
+
+The demo resets its sample data on every restart (the free plan has no persistent disk) and sleeps after inactivity, so the first load can take about a minute.

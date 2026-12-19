@@ -2,8 +2,13 @@
 # Demo entrypoint: fresh SQLite database with sample data on every start.
 set -e
 cd /app
-[ -f .env ] || cp .env.example .env
-if [ -z "$APP_KEY" ]; then export APP_KEY="$(php artisan key:generate --show)"; fi
+cp .env.example .env
+sed -i 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/' .env
+if [ -n "$APP_KEY" ]; then
+  sed -i "s|^APP_KEY=.*|APP_KEY=$APP_KEY|" .env
+else
+  php artisan key:generate --force
+fi
 mkdir -p database storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 touch database/database.sqlite
 php artisan migrate:fresh --seed --force

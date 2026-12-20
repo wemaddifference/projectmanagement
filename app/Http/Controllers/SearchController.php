@@ -16,7 +16,7 @@ class SearchController extends Controller
         $user = $this->me();
         $term = trim((string) $request->query('q'));
         $client = $user->isClient();
-        $results = ['projects' => collect(), 'tasks' => collect(), 'bugs' => collect(), 'documents' => collect(), 'topics' => collect()];
+        $results = ['projects' => collect(), 'tasks' => collect(), 'bugs' => collect(), 'documents' => collect(), 'topics' => collect(), 'leads' => collect(), 'contacts' => collect(), 'deals' => collect()];
 
         if (mb_strlen($term) >= 2) {
             $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
@@ -29,6 +29,10 @@ class SearchController extends Controller
             if (! $client) {
                 $results['bugs'] = Bug::with('project')->whereIn('project_id', $ids)->where('title', 'like', $like)->limit(15)->get();
                 $results['documents'] = Document::with('project')->whereIn('project_id', $ids)->where('name', 'like', $like)->limit(15)->get();
+                $pid = $user->portal_id;
+                $results['leads'] = \App\Models\Crm\Lead::where('portal_id', $pid)->where(fn ($q) => $q->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)->orWhere('company', 'like', $like))->limit(10)->get();
+                $results['contacts'] = \App\Models\Crm\Contact::where('portal_id', $pid)->where(fn ($q) => $q->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)->orWhere('email', 'like', $like))->limit(10)->get();
+                $results['deals'] = \App\Models\Crm\Deal::where('portal_id', $pid)->where('name', 'like', $like)->limit(10)->get();
                 $results['topics'] = Topic::with('project')->whereIn('project_id', $ids)->where('title', 'like', $like)->limit(15)->get();
             }
         }

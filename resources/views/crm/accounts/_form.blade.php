@@ -1,0 +1,5 @@
+<div class="row2"><div class="f"><label>Account name *</label><input name="name" required></div><div class="f"><label>Industry</label><input name="industry"></div></div>
+<div class="row3"><div class="f"><label>Website</label><input name="website"></div><div class="f"><label>Phone</label><input name="phone"></div><div class="f"><label>Email</label><input type="email" name="email"></div></div>
+<div class="row3"><div class="f"><label>City</label><input name="city"></div><div class="f"><label>Country</label><input name="country"></div><div class="f"><label>Employees</label><input type="number" min="0" name="employees"></div></div>
+<div class="row2"><div class="f"><label>Annual revenue</label><input type="number" step="0.01" name="annual_revenue"></div><div class="f"><label>Owner</label><select name="owner_id">@foreach($team as $t)<option value="{{ $t->id }}" @selected($t->id === auth()->id())>{{ $t->name }}</option>@endforeach</select></div></div>
+<div class="f"><label>Description</label><textarea name="description"></textarea></div>

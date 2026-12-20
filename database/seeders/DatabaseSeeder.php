@@ -2,7 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Activity;
+use App\Models\Activity as ProjectActivity;
+use App\Models\Crm\Account;
+use App\Models\Crm\Activity;
+use App\Models\Crm\Contact;
+use App\Models\Crm\Deal;
+use App\Models\Crm\Lead;
+use App\Models\Crm\Stage;
 use App\Models\Bug;
 use App\Models\Event;
 use App\Models\Expense;
@@ -178,9 +184,71 @@ class DatabaseSeeder extends Seeder
         // ---- Template cloned from WEB ----
         app(ProjectCloner::class)->clone($web, $admin, 'Website Project Template', 'WTPL', null, true);
 
+        $this->seedCrm($portal, [$admin, $priya, $sam]);
+
         foreach (['Priya assigned you Update legal pages', 'Lee commented on Visual design & style guide', 'Contact form bug is now critical'] as $m) {
             $admin->notify(new \App\Notifications\ProjectNotification($m, route('projects.show', $web), 'bell'));
         }
-        Activity::record($web, $priya, $web, 'created', 'created project Website Redesign', null);
+        ProjectActivity::record($web, $priya, $web, 'created', 'created project Website Redesign', null);
+    }
+
+    private function seedCrm(Portal $portal, array $owners): void
+    {
+        [$admin, $priya, $sam] = $owners;
+        Stage::ensureDefaults($portal->id);
+        $stages = Stage::where('portal_id', $portal->id)->orderBy('position')->get()->keyBy('name');
+        $p = $portal->id;
+
+        $acme = Account::create(['portal_id' => $p, 'owner_id' => $priya->id, 'name' => 'Globex Corporation', 'industry' => 'Manufacturing', 'website' => 'globex.example', 'city' => 'Chicago', 'country' => 'USA', 'employees' => 1200, 'annual_revenue' => 85000000]);
+        $initech = Account::create(['portal_id' => $p, 'owner_id' => $admin->id, 'name' => 'Initech', 'industry' => 'Software', 'website' => 'initech.example', 'city' => 'Austin', 'country' => 'USA', 'employees' => 340]);
+        $umbrella = Account::create(['portal_id' => $p, 'owner_id' => $priya->id, 'name' => 'Umbrella Health', 'industry' => 'Healthcare', 'city' => 'London', 'country' => 'UK', 'employees' => 800]);
+
+        $hank = Contact::create(['portal_id' => $p, 'account_id' => $acme->id, 'owner_id' => $priya->id, 'first_name' => 'Hank', 'last_name' => 'Scorpio', 'email' => 'hank@globex.example', 'phone' => '+1 555 0100', 'job_title' => 'CMO']);
+        $bill = Contact::create(['portal_id' => $p, 'account_id' => $initech->id, 'owner_id' => $admin->id, 'first_name' => 'Bill', 'last_name' => 'Lumbergh', 'email' => 'bill@initech.example', 'job_title' => 'VP Engineering']);
+        $ada = Contact::create(['portal_id' => $p, 'account_id' => $umbrella->id, 'owner_id' => $priya->id, 'first_name' => 'Ada', 'last_name' => 'Wong', 'email' => 'ada@umbrella.example', 'job_title' => 'Head of Digital']);
+
+        $deals = [
+            ['Globex website refresh', $acme, $hank, 'Proposal', 42000, 18, $priya],
+            ['Initech app development', $initech, $bill, 'Negotiation', 96000, 9, $admin],
+            ['Umbrella patient portal', $umbrella, $ada, 'Qualification', 58000, 40, $priya],
+            ['Globex retainer', $acme, $hank, 'Needs Analysis', 24000, 25, $sam],
+            ['Initech support plan', $initech, $bill, 'Closed Won', 18000, -5, $admin],
+            ['Umbrella pilot', $umbrella, $ada, 'Closed Lost', 12000, -12, $priya],
+        ];
+        $created = [];
+        foreach ($deals as [$name, $acct, $contact, $stage, $amount, $days, $owner]) {
+            $st = $stages[$stage];
+            $created[] = Deal::create([
+                'portal_id' => $p, 'owner_id' => $owner->id, 'account_id' => $acct->id, 'contact_id' => $contact->id, 'stage_id' => $st->id, 'name' => $name,
+                'amount' => $amount, 'expected_close_date' => today()->addDays($days), 'closed_at' => $st->type === 'open' ? null : now()->subDays(abs($days)),
+                'lost_reason' => $st->type === 'lost' ? 'Budget frozen' : null,
+            ]);
+        }
+
+        $leads = [
+            ['Dana', 'Reyes', 'Hooli', 'new', 'hot', 'web', 15000], ['Pete', 'Gibbons', 'Pied Piper', 'contacted', 'warm', 'referral', 30000],
+            ['Monica', 'Hall', 'Raviga Capital', 'qualified', 'hot', 'event', 52000], ['Gavin', 'Belson', 'Hooli', 'unqualified', 'cold', 'cold_call', 0],
+            ['Erlich', 'Bachman', 'Aviato', 'new', 'warm', 'social', 8000], ['Jared', 'Dunn', 'Pied Piper', 'contacted', 'warm', 'email', 22000],
+        ];
+        foreach ($leads as $i => [$f, $l, $co, $status, $rating, $src, $val]) {
+            $lead = Lead::create(['portal_id' => $p, 'owner_id' => [$priya, $sam, $admin][$i % 3]->id, 'first_name' => $f, 'last_name' => $l, 'company' => $co,
+                'email' => strtolower($f).'@'.strtolower(str_replace(' ', '', $co)).'.example', 'status' => $status, 'rating' => $rating, 'source' => $src, 'estimated_value' => $val ?: null]);
+            if ($i < 3) {
+                $lead->created_at = now()->subDays($i * 3);
+                $lead->save();
+            }
+        }
+
+        $acts = [
+            [$created[0], 'call', 'Discovery call recap', 1, false], [$created[0], 'meeting', 'Present proposal', 3, false], [$created[1], 'email', 'Send revised contract', -1, false],
+            [$created[1], 'task', 'Legal review of MSA', 2, false], [$hank, 'note', 'Prefers Tuesday calls; decision maker for marketing budget.', null, true],
+            [$created[4], 'task', 'Kick-off onboarding', -6, true],
+        ];
+        foreach ($acts as [$rel, $type, $subject, $days, $done]) {
+            $a = new Activity(['type' => $type, 'subject' => $subject, 'owner_id' => $priya->id, 'due_at' => $days === null ? null : today()->addDays($days)->setTime(10, 0), 'completed_at' => $done ? now() : null]);
+            $a->portal_id = $p;
+            $a->related()->associate($rel);
+            $a->save();
+        }
     }
 }

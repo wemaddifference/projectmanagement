@@ -5,6 +5,7 @@ use App\Http\Controllers\{AttachmentController, AuthController, BugController, C
     MilestoneController, NotificationController, PageController, ProfileController, ProjectController, ReportController,
     SearchController, StatusController, TaskController, TaskListController, TimeLogController, TopicController, UserController};
 use App\Models\ProjectGroup;
+use App\Http\Controllers\Crm;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,29 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('attachments', [AttachmentController::class, 'store'])->name('attachments.store');
     Route::get('attachments/{attachment}', [AttachmentController::class, 'download'])->name('attachments.download');
     Route::delete('attachments/{attachment}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
+
+
+    // ---- CRM (staff only) ----
+    Route::prefix('crm')->name('crm.')->middleware('staff')->group(function () {
+        Route::get('/', [Crm\DashboardController::class, 'index'])->name('dashboard');
+        Route::post('leads/import', [Crm\LeadController::class, 'import'])->name('leads.import');
+        Route::post('leads/{lead}/convert', [Crm\LeadController::class, 'convert'])->name('leads.convert');
+        Route::resource('leads', Crm\LeadController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+        Route::resource('contacts', Crm\ContactController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+        Route::resource('accounts', Crm\AccountController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+        Route::post('deals/{deal}/move', [Crm\DealController::class, 'move'])->name('deals.move');
+        Route::post('deals/{deal}/project', [Crm\DealController::class, 'toProject'])->name('deals.project');
+        Route::resource('deals', Crm\DealController::class)->only(['index', 'store', 'show', 'update', 'destroy']);
+        Route::get('activities', [Crm\ActivityController::class, 'index'])->name('activities.index');
+        Route::post('activities', [Crm\ActivityController::class, 'store'])->name('activities.store');
+        Route::post('activities/{activity}/toggle', [Crm\ActivityController::class, 'toggle'])->name('activities.toggle');
+        Route::delete('activities/{activity}', [Crm\ActivityController::class, 'destroy'])->name('activities.destroy');
+        Route::get('stages', [Crm\StageController::class, 'index'])->name('stages.index');
+        Route::post('stages', [Crm\StageController::class, 'store'])->name('stages.store');
+        Route::put('stages/{stage}', [Crm\StageController::class, 'update'])->name('stages.update');
+        Route::delete('stages/{stage}', [Crm\StageController::class, 'destroy'])->name('stages.destroy');
+        Route::get('export/{type}', Crm\ExportController::class)->name('export');
+    });
 
     Route::resource('projects', ProjectController::class)->only(['index', 'store', 'show', 'edit', 'update', 'destroy'])
         ->middleware('project.access');

@@ -14,6 +14,7 @@
       <a href="{{ route('calendar') }}" class="{{ request()->routeIs('calendar') ? 'on' : '' }}"><x-icon name="calendar"/> Calendar</a>
       @unless($u->isClient())<a href="{{ route('timesheets') }}" class="{{ request()->routeIs('timesheets') ? 'on' : '' }}"><x-icon name="clock"/> Timesheets</a>@endunless
       <a href="{{ route('notifications') }}" class="{{ request()->routeIs('notifications') ? 'on' : '' }}"><x-icon name="bell"/> Notifications @if($unreadCount)<span class="badge-n">{{ $unreadCount }}</span>@endif</a>
+      @unless($u->isClient())<a href="{{ route('crm.dashboard') }}" class="{{ request()->routeIs('crm.*') ? 'on' : '' }}"><x-icon name="briefcase"/> CRM</a>@endunless
       @if(in_array($u->role, ['admin','manager']))<a href="{{ route('reports') }}" class="{{ request()->routeIs('reports') ? 'on' : '' }}"><x-icon name="chart"/> Reports</a>@endif
       @if($u->isAdmin())<a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'on' : '' }}"><x-icon name="users"/> People</a>@endif
       @if($navProjects->count())<div class="sec">Active projects</div>

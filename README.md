@@ -38,7 +38,8 @@ Tests: `php artisan test` · Reminders: `php artisan projecthub:remind` (schedul
 | Billing | Expenses, invoices generated from approved billable time + expenses |
 | Collaboration | Comments, attachments, forums, wiki pages, documents with versions & folders, events, notifications, activity feed, global search |
 | Reports | Project & portal reports (workload, time, bugs), CSV export (formula-injection safe) |
-| Clients | See only "external" milestones/lists; no time, billing, bugs, documents or reports |
+| CRM | Leads (CSV import/export, rating, source), contacts, accounts, deals with a drag-and-drop pipeline and weighted forecast, activities (tasks, calls, meetings, emails, notes), lead to account + contact + deal conversion, won deal to project hand-off, configurable stages, CRM dashboard, global search |
+| Clients | See only "external" milestones/lists; no time, billing, bugs, documents, reports or CRM |
 
 ## Layout
 
@@ -46,7 +47,7 @@ Tests: `php artisan test` · Reminders: `php artisan projecthub:remind` (schedul
 
 ## Not included
 
-Real-time chat, e-mail delivery (notifications are in-app), SSO/2FA, and a native mobile app.
+CRM e-mail sync/campaigns, quotes, real-time chat, e-mail delivery (notifications are in-app), SSO/2FA, and a native mobile app.
 
 ## Online demo (no local install)
 

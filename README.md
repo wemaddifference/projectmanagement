@@ -60,4 +60,18 @@ The demo resets its sample data on every restart (the free plan has no persisten
 ## Mobile apps (iOS & Android)
 
 - **Install as an app, no store needed:** the site is a PWA. On iPhone use Safari → Share → *Add to Home Screen*; on Android use Chrome → *Install app*. It runs full-screen, has a bottom tab bar and touch-friendly boards, and shows an offline notice without a connection.
-- **Native iOS/Android projects for the app stores:** see [`mobile/README.md`](mobile/README.md) (Capacitor shell that loads your hosted site; the Android project is already generated).
+- **Native Flutter app (Android + iOS):** see [`flutter_app/README.md`](flutter_app/README.md). It uses the new JSON API below.
+- **Capacitor wrapper (alternative):** see [`mobile/README.md`](mobile/README.md) (Capacitor shell that loads your hosted site; the Android project is already generated).
+
+## JSON API (used by the Flutter app)
+
+Base path `/api/v1`, bearer-token authentication. `POST /auth/login` with `email`, `password` (and optional `device_name`) returns `{token, user}`; send `Authorization: Bearer <token>` afterwards. `POST /auth/logout` revokes the token. Login is rate limited (10/min) and the rest 240/min.
+
+| Area | Endpoints |
+| --- | --- |
+| Account | `GET /me`, `GET /dashboard`, `GET /my-work?show=open\|closed\|created`, `GET /notifications`, `POST /notifications/read-all` |
+| Projects & tasks | `GET /projects`, `GET /projects/{id}`, `GET\|POST /projects/{id}/tasks`, `GET\|PUT\|DELETE /projects/{id}/tasks/{task}`, `POST …/tasks/{task}/toggle`, `POST /comments` |
+| Time | `GET /timer`, `POST /timer/start\|stop\|discard`, `POST /projects/{id}/time-logs` |
+| CRM (staff only) | `GET /crm/summary`, `GET\|POST /crm/leads`, `GET /crm/leads/{id}`, `GET /crm/deals`, `GET /crm/deals/{id}`, `POST /crm/deals/{id}/move`, `POST /crm/activities`, `POST /crm/activities/{id}/toggle` |
+
+The API enforces the same rules as the website: portal isolation, project roles, client restrictions, inactive users.

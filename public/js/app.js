@@ -237,4 +237,19 @@
       var i = box.querySelector('input[name=name]'); if (i) i.focus();
     });
   });
+
+// ---------- PWA ----------
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+}
+
+// ---------- touch-friendly "move to" select on boards ----------
+document.addEventListener('change', function (e) {
+  var s = e.target.closest && e.target.closest('.move-sel');
+  if (!s) return;
+  PH.post(s.dataset.move, { status_id: s.value }).then(function (r) {
+    if (!r.ok) { return r.json().then(function (j) { alert(j.error || 'Could not move.'); location.reload(); }); }
+    location.reload();
+  });
+});
 })();

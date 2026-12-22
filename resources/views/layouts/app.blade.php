@@ -1,6 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="theme-color" content="#151a2b"><link rel="manifest" href="/manifest.json">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ProjectHub">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="/icons/icon-192.png">
 <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
 <body>
 @php $u = auth()->user(); @endphp
@@ -45,6 +48,13 @@
     </main>
   </div>
 </div>
+<nav class="bottom-nav">
+  <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'on' : '' }}"><x-icon name="home"/>Home</a>
+  <a href="{{ route('my-work') }}" class="{{ request()->routeIs('my-work') ? 'on' : '' }}"><x-icon name="task"/>My Work</a>
+  <a href="{{ route('projects.index') }}" class="{{ request()->routeIs('projects.*') ? 'on' : '' }}"><x-icon name="folder"/>Projects</a>
+  @unless($u->isClient())<a href="{{ route('crm.dashboard') }}" class="{{ request()->routeIs('crm.*') ? 'on' : '' }}"><x-icon name="briefcase"/>CRM</a>@endunless
+  <a href="{{ route('notifications') }}" class="{{ request()->routeIs('notifications') ? 'on' : '' }}"><x-icon name="bell"/>Alerts @if($unreadCount)<i class="dot-n"></i>@endif</a>
+</nav>
 <script src="{{ asset('js/app.js') }}"></script>
 @stack('scripts')
 </body></html>

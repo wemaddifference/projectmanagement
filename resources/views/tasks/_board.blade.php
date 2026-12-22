@@ -5,6 +5,7 @@
       <div class="kcard" @if($canEdit) draggable="true" data-move="{{ route('projects.tasks.move', [$project, $t]) }}" @endif data-id="{{ $t->id }}">
         <a href="{{ route('projects.tasks.show', [$project, $t]) }}">{{ $t->name }}</a>
         <div class="flex between sm muted" style="margin-top:8px"><span>{{ $t->key_label }}</span><span class="flex">@include('partials.prio', ['p' => $t->priority])<x-partials.due :date="$t->due_date" :closed="$t->is_closed"/></span></div>
-        <div style="margin-top:6px">@include('partials.avatars', ['users' => $t->assignees])</div></div>
+        <div style="margin-top:6px">@include('partials.avatars', ['users' => $t->assignees])</div>
+        @if($canEdit)<select class="move-sel" data-move="{{ route('projects.tasks.move', [$project, $t]) }}" aria-label="Move to status">@foreach($lanes as $ln)<option value="{{ $ln['status']->id }}" @selected($ln['status']->id === $t->status_id)>{{ $ln['status']->name }}</option>@endforeach</select>@endif</div>
     @endforeach</div></div>
 @endforeach</div>

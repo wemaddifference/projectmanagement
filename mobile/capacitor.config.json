@@ -1,0 +1,16 @@
+{
+  "appId": "com.projecthub.app",
+  "appName": "ProjectHub",
+  "webDir": "www",
+  "server": {
+    "url": "https://projecthub-demo.onrender.com",
+    "cleartext": false,
+    "allowNavigation": ["projecthub-demo.onrender.com"]
+  },
+  "ios": { "contentInset": "never", "backgroundColor": "#151a2b" },
+  "android": { "backgroundColor": "#151a2b" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#151a2b" },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#151a2b" }
+  }
+}

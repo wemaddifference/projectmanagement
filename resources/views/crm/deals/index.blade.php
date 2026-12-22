@@ -10,7 +10,8 @@
   <div class="lane" data-status="{{ $lane['stage']->id }}"><h3><span>{{ $lane['stage']->name }} <span class="muted sm">{{ $lane['stage']->probability }}%</span></span><span class="muted">{{ $lane['deals']->count() }}</span></h3><div class="muted sm" style="margin-bottom:8px">{{ number_format($lane['deals']->sum('amount')) }}</div>
     <div class="cards">@foreach($lane['deals'] as $d)
       <div class="kcard" draggable="true" data-id="{{ $d->id }}" data-move="{{ route('crm.deals.move', $d) }}"><a href="{{ route('crm.deals.show', $d) }}">{{ $d->name }}</a>
-        <div class="muted sm" style="margin-top:4px">{{ $d->account?->name }}</div><div class="flex between" style="margin-top:8px"><b>{{ number_format($d->amount) }}</b><span class="sm {{ $d->is_overdue ? 'due over' : 'muted' }}">{{ $d->expected_close_date?->format('M j') }}</span></div><div style="margin-top:6px"><x-avatar :user="$d->owner"/></div></div>
+        <div class="muted sm" style="margin-top:4px">{{ $d->account?->name }}</div><div class="flex between" style="margin-top:8px"><b>{{ number_format($d->amount) }}</b><span class="sm {{ $d->is_overdue ? 'due over' : 'muted' }}">{{ $d->expected_close_date?->format('M j') }}</span></div><div style="margin-top:6px"><x-avatar :user="$d->owner"/></div>
+        <select class="move-sel" data-move="{{ route('crm.deals.move', $d) }}" aria-label="Move to stage">@foreach($lanes as $ln)<option value="{{ $ln['stage']->id }}" @selected($ln['stage']->id === $d->stage_id)>{{ $ln['stage']->name }}</option>@endforeach</select></div>
     @endforeach</div></div>@endforeach</div>
 @else
 <div class="card flush"><table><thead><tr><th>Deal</th><th>Account</th><th>Stage</th><th class="right">Amount</th><th>Close</th><th>Owner</th></tr></thead><tbody>

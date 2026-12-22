@@ -56,3 +56,8 @@ CRM e-mail sync/campaigns, quotes, real-time chat, e-mail delivery (notification
 3. Render builds the Dockerfile and gives you a public `https://….onrender.com` URL. Sign in with `admin@example.com` / `password`.
 
 The demo resets its sample data on every restart (the free plan has no persistent disk) and sleeps after inactivity, so the first load can take about a minute.
+
+## Mobile apps (iOS & Android)
+
+- **Install as an app, no store needed:** the site is a PWA. On iPhone use Safari → Share → *Add to Home Screen*; on Android use Chrome → *Install app*. It runs full-screen, has a bottom tab bar and touch-friendly boards, and shows an offline notice without a connection.
+- **Native iOS/Android projects for the app stores:** see [`mobile/README.md`](mobile/README.md) (Capacitor shell that loads your hosted site; the Android project is already generated).
